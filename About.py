@@ -1,10 +1,11 @@
 import os
 import sys
-from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QApplication
+from PySide6.QtWidgets import QWidget, QLabel, QApplication
 from PySide6.QtGui import QPixmap
 from PySide6.QtCore import Qt
 
-GITHUB_URL = "https://github.com/rtsrooia-s/Exe5"
+PROFILE_URL = "https://github.com/rtsrooia-s"
+REPO_URL = "https://github.com/rtsrooia-s/Exe5"
 
 
 class AboutWindow(QWidget):
@@ -15,38 +16,48 @@ class AboutWindow(QWidget):
 
     def initUI(self):
         self.setWindowTitle("About")
-        self.setGeometry(350, 350, 320, 340)
+        self.setGeometry(350, 200, 420, 460)
+        self.setStyleSheet("background-color: #f0f2f5; font-family: Arial;")
 
-        layout = QVBoxLayout()
+        self.image_label = QLabel(self)
+        self.image_label.setGeometry(120, 30, 180, 180)
+        self.image_label.setAlignment(Qt.AlignCenter)
+        self.image_label.setStyleSheet(
+            "border: 2px solid #cccccc; background-color: white; border-radius: 8px;"
+        )
 
-        self.image_label = QLabel()
         base_dir = os.path.dirname(os.path.abspath(__file__))
         pixmap = QPixmap(os.path.join(base_dir, "Rick.webp"))
         if not pixmap.isNull():
             self.image_label.setPixmap(
-                pixmap.scaled(140, 140, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+                pixmap.scaled(170, 170, Qt.KeepAspectRatio, Qt.SmoothTransformation)
             )
 
-        self.name_label = QLabel("Rom Tsrooia")
-        self.email_label = QLabel("rtsrooia@gmail.com")
+        self.name_label = QLabel("Rom Tsrooia", self)
+        self.name_label.setGeometry(60, 230, 300, 35)
+        self.name_label.setAlignment(Qt.AlignCenter)
+        self.name_label.setStyleSheet("font-size: 20px; font-weight: bold; color: #222222;")
 
-        self.linkedin_label = QLabel(
-            '<a href="https://www.linkedin.com/in/rom-zeruya/">LinkedIn</a>'
+        self.email_label = QLabel("rtsrooia@gmail.com", self)
+        self.email_label.setGeometry(60, 275, 300, 30)
+        self.email_label.setAlignment(Qt.AlignCenter)
+        self.email_label.setStyleSheet("font-size: 15px; color: #555555;")
+
+        self.profile_label = QLabel(
+            f'<a href="{PROFILE_URL}">GitHub Profile</a>', self
         )
-        self.linkedin_label.setOpenExternalLinks(True)
+        self.profile_label.setGeometry(60, 325, 300, 35)
+        self.profile_label.setAlignment(Qt.AlignCenter)
+        self.profile_label.setStyleSheet("font-size: 16px; font-weight: bold;")
+        self.profile_label.setOpenExternalLinks(True)
 
-        self.github_label = QLabel(
-            f'<a href="{GITHUB_URL}">GitHub Repository</a>'
+        self.repo_label = QLabel(
+            f'<a href="{REPO_URL}">Assignment 5 Repository (Exe5)</a>', self
         )
-        self.github_label.setOpenExternalLinks(True)
-
-        layout.addWidget(self.image_label)
-        layout.addWidget(self.name_label)
-        layout.addWidget(self.email_label)
-        layout.addWidget(self.linkedin_label)
-        layout.addWidget(self.github_label)
-
-        self.setLayout(layout)
+        self.repo_label.setGeometry(60, 370, 300, 35)
+        self.repo_label.setAlignment(Qt.AlignCenter)
+        self.repo_label.setStyleSheet("font-size: 16px; font-weight: bold;")
+        self.repo_label.setOpenExternalLinks(True)
 
 
 if __name__ == "__main__":
@@ -54,3 +65,4 @@ if __name__ == "__main__":
     window = AboutWindow()
     window.show()
     sys.exit(app.exec())
+    
