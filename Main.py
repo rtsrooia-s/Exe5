@@ -6,6 +6,8 @@ from PySide6.QtWidgets import (
     QSlider,
     QDoubleSpinBox,
     QPushButton,
+    QComboBox,
+    QCheckBox,
     QApplication,
 )
 from PySide6.QtCore import Qt, QTimer
@@ -36,7 +38,7 @@ class HeatTransfer(QWidget):
 
     def setupUI(self):
         self.setWindowTitle("Heat Transfer")
-        self.setGeometry(200, 120, 940, 620)
+        self.setGeometry(200, 100, 940, 645)
 
         css_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "style.css")
         if os.path.exists(css_path):
@@ -107,6 +109,14 @@ class HeatTransfer(QWidget):
         self.cap1_input.setSuffix(" J/kg°C")
         self.cap1_input.setGeometry(155, 505, 155, 36)
 
+        self.mat1_label = QLabel("Material", self)
+        self.mat1_label.setGeometry(65, 555, 80, 36)
+
+        self.mat1_combo = QComboBox(self)
+        self.mat1_combo.addItems(["Custom", "Copper", "Iron", "Aluminum", "Water"])
+        self.mat1_combo.setGeometry(155, 555, 155, 36)
+        self.mat1_combo.currentTextChanged.connect(self.material1_changed)
+
         self.start_btn = QPushButton("Start", self)
         self.start_btn.setObjectName("startBtn")
         self.start_btn.setCheckable(True)
@@ -120,6 +130,9 @@ class HeatTransfer(QWidget):
         self.about_btn = QPushButton("About", self)
         self.about_btn.setGeometry(395, 520, 150, 46)
         self.about_btn.clicked.connect(self.about_window.show)
+
+        self.auto_stop_checkbox = QCheckBox("Auto-stop at equilibrium", self)
+        self.auto_stop_checkbox.setGeometry(375, 580, 200, 32)
 
         self.temp2_input = QDoubleSpinBox(self)
         self.temp2_input.setRange(0.0, 200.0)
@@ -152,11 +165,41 @@ class HeatTransfer(QWidget):
         self.cap2_label = QLabel("H. Cap.", self)
         self.cap2_label.setGeometry(800, 505, 80, 36)
 
+        self.mat2_combo = QComboBox(self)
+        self.mat2_combo.addItems(["Custom", "Copper", "Iron", "Aluminum", "Water"])
+        self.mat2_combo.setGeometry(630, 555, 155, 36)
+        self.mat2_combo.currentTextChanged.connect(self.material2_changed)
+
+        self.mat2_label = QLabel("Material", self)
+        self.mat2_label.setGeometry(800, 555, 80, 36)
+
         self.slider1.valueChanged.connect(self.left_temperature_changed)
         self.slider2.valueChanged.connect(self.right_temperature_changed)
 
         self.left_temperature_changed()
         self.right_temperature_changed()
+
+    def material1_changed(self):
+        material = self.mat1_combo.currentText()
+        if material == "Copper":
+            self.cap1_input.setValue(0.39)
+        elif material == "Iron":
+            self.cap1_input.setValue(0.45)
+        elif material == "Aluminum":
+            self.cap1_input.setValue(0.90)
+        elif material == "Water":
+            self.cap1_input.setValue(4.18)
+
+    def material2_changed(self):
+        material = self.mat2_combo.currentText()
+        if material == "Copper":
+            self.cap2_input.setValue(0.39)
+        elif material == "Iron":
+            self.cap2_input.setValue(0.45)
+        elif material == "Aluminum":
+            self.cap2_input.setValue(0.90)
+        elif material == "Water":
+            self.cap2_input.setValue(4.18)
 
     def left_temperature_changed(self):
         temp = self.slider1.value()
@@ -250,6 +293,11 @@ class HeatTransfer(QWidget):
         self.body2_box.setStyleSheet(
             f"background-color: rgb({red2}, 0, 0); border: 2px solid #333333; border-radius: 6px;"
         )
+
+        if self.auto_stop_checkbox.isChecked() and abs(new_T1 - new_T2) < 0.1:
+            self.timer.stop()
+            self.start_btn.setChecked(False)
+            self.start_btn.setText("Start")
 
 
 if __name__ == "__main__":
